@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Toxicologia - 100 Questões Interativas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.95em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .question-number {
+            background: #2a5298;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            line-height: 1.6;
+        }
+
+        .alternatives {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alternative {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .alternative:hover {
+            border-color: #2a5298;
+            background: #f0f5ff;
+            transform: translateX(5px);
+        }
+
+        .alternative input[type="radio"] {
+            margin-right: 15px;
+            margin-top: 3px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .alternative label {
+            cursor: pointer;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .alternative.correct {
+            border-color: #4CAF50;
+            background: #f1f8f5;
+        }
+
+        .alternative.incorrect {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .alternative.selected {
+            border-color: #2a5298;
+            background: #e8f1ff;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-reset {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .btn-finish {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-finish:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            text-align: center;
+            padding: 40px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .score-circle.low {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+        }
+
+        .score-circle.medium {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffb700 100%);
+        }
+
+        .results-text {
+            font-size: 1.3em;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .results-details {
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .category-results {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-item:last-child {
+            border-bottom: none;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #333;
+            text-align: left;
+        }
+
+        .category-score {
+            color: #2a5298;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .timer {
+            background: #e8f1ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #2a5298;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        .question-category {
+            display: inline-block;
+            background: #e8f1ff;
+            color: #2a5298;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #2a5298;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Quiz Toxicologia Interativo</h1>
+            <p>Teste seus conhecimentos com 100 questões do 6º semestre de Farmácia</p>
+        </div>
+
+        <div class="content">
+            <div id="quiz-section">
+                <div class="progress-section">
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="jumpQuestion" style="display: block; font-size: 0.9em; margin-bottom: 5px; font-weight: 600;">Ir para questão:</label>
+                            <input type="number" id="jumpQuestion" min="1" max="100" value="1" style="width: 100%; padding: 8px; border: 1px solid #2a5298; border-radius: 6px;">
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="jumpCategory" style="display: block; font-size: 0.9em; margin-bottom: 5px; font-weight: 600;">Ir para categoria:</label>
+                            <select id="jumpCategory" style="width: 100%; padding: 8px; border: 1px solid #2a5298; border-radius: 6px;">
+                                <option value="">-- Todas as categorias --</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; align-items: flex-end; gap: 5px;">
+                            <button class="btn-next" onclick="jumpToQuestion()" style="margin: 0;">Ir</button>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progressText">Questão 1 de 100</span>
+                    </div>
+                </div>
+
+                <div class="timer" id="timer" style="display:none;"></div>
+
+                <div class="question-container">
+                    <span class="question-category" id="category"></span>
+                    <span class="question-number" id="questionNum">1</span>
+                    <div class="question-text" id="questionText">Carregando questão...</div>
+                    
+                    <div class="alternatives" id="alternativesContainer"></div>
+
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Próxima Questão</button>
+                    <button class="btn-reset" onclick="resetQuiz()">Reiniciar Quiz</button>
+                    <button class="btn-finish hidden" id="btnFinish" onclick="finishQuiz()">Ver Resultado</button>
+                </div>
+            </div>
+
+            <div class="results-container" id="resultsSection">
+                <h2>Sua Avaliação</h2>
+                <div class="score-circle" id="scoreCircle">0%</div>
+                <div class="results-text">
+                    <span id="acertos">0</span> de <span id="total">100</span> questões corretas
+                </div>
+                <div class="results-details" id="resultMessage"></div>
+
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="statCorrect">0</div>
+                        <div class="stat-label">Acertos</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="statIncorrect">0</div>
+                        <div class="stat-label">Erros</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="statPercentage">0%</div>
+                        <div class="stat-label">Taxa de Acerto</div>
+                    </div>
+                </div>
+
+                <div class="category-results" id="categoryResults"></div>
+
+                <div class="controls" style="margin-top: 30px;">
+                    <button class="btn-reset" onclick="resetQuiz()">Tentar Novamente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de questões completo
+        const questoes = [
+            {
+                numero: 1,
+                categoria: "Conceitos Básicos",
+                texto: "Qual é a definição correta de toxicologia segundo a apresentação da disciplina?",
+                alternativas: {
+                    d: "A toxicologia é uma disciplina que analisa exclusivamente a ingestão de alimentos contaminados.",
+                    a: "A toxicologia é a ciência que estuda os efeitos nocivos decorrentes das interações de substâncias químicas com o organismo sob condições específicas de exposição.",
+                    b: "A toxicologia é uma especialidade médica focada apenas em envenenamentos criminais.",
+                    c: "A toxicologia estuda apenas as drogas sintéticas e seus efeitos no sistema nervoso central."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 2,
+                categoria: "Conceitos Básicos",
+                texto: "Qual é a célebre frase do Renascimento sobre a relação entre veneno e remédio?",
+                alternativas: {
+                    c: "\"Os remédios são sempre seguros, enquanto os venenos são sempre perigosos\".",
+                    d: "\"Não existe diferença entre veneno e remédio em quantidade suficiente\".",
+                    b: "\"Todas as substâncias são venenos, não há nenhuma que não seja um veneno. A dose correta distingue o veneno do remédio\" (Paracelso).",
+                    a: "\"O veneno sempre mata, independentemente da dose administrada\"."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 3,
+                categoria: "Conceitos Básicos",
+                texto: "Como se define um VENENO do ponto de vista toxicológico?",
+                alternativas: {
+                    a: "Qualquer substância capaz de modificar temporariamente o sistema fisiológico.",
+                    b: "Substância química ou mistura de substâncias que provoca intoxicação ou morte com baixas doses.",
+                    c: "Uma substância que causa apenas efeitos psicológicos adversos.",
+                    d: "Qualquer medicamento administrado em doses inadequadas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 4,
+                categoria: "Conceitos Básicos",
+                texto: "Qual a diferença fundamental entre DROGA e FÁRMACO?",
+                alternativas: {
+                    c: "Não existe diferença entre esses dois termos.",
+                    a: "O fármaco é mais tóxico que a droga.",
+                    b: "A droga modifica o sistema fisiológico sem intenção de benefício obrigatório, enquanto o fármaco é usada em benefício do organismo receptor.",
+                    d: "A droga é sempre usada com intenção de prejudicar, enquanto o fármaco sempre beneficia."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 5,
+                categoria: "Conceitos Básicos",
+                texto: "O que é um AGENTE TÓXICO ou TOXICANTE?",
+                alternativas: {
+                    d: "Uma sustância que afeta apenas o fígado.",
+                    c: "Qualquer substância presente na natureza.",
+                    a: "Substância química que sempre causa morte instantânea.",
+                    b: "Substância química capaz de causar dano a um sistema biológico, alterando seriamente sua função ou levando-o à morte sob certas condições de exposição."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 6,
+                categoria: "Conceitos Básicos",
+                texto: "Qual a diferença entre os aspectos QUANTITATIVO e QUALITATIVO da toxicidade?",
+                alternativas: {
+                    d: "Qualitativo é sempre mais importante que o quantitativo.",
+                    a: "Quantitativo refere-se ao sabor, qualitativo refere-se à cor.",
+                    b: "Quantitativo: toda substância, perigosa em certas doses, pode ser desprovida de perigo em doses muito baixas. Qualitativo: uma substância pode ser nociva para uma espécie e desprovida de perigo para outra.",
+                    c: "Não existe diferença entre esses aspectos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 7,
+                categoria: "Conceitos Básicos",
+                texto: "Como se define DOSE LETAL 50 (DL50)?",
+                alternativas: {
+                    d: "A dose recomendada para tratamento de uma doença.",
+                    c: "A quantidade de substância que causa apenas efeitos leves.",
+                    a: "A quantidade máxima que uma pessoa pode ingerir sem morrer.",
+                    b: "Quantidade calculada de um agente químico necessária para causar a morte de 50% dos animais em estudo, geralmente expressa em mg/kg ou g/kg."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 8,
+                categoria: "Conceitos Básicos",
+                texto: "Qual a diferença entre INTOXICAÇÃO AGUDA e INTOXICAÇÃO CRÔNICA?",
+                alternativas: {
+                    a: "Aguda afeta apenas o coração, crônica afeta apenas os pulmões.",
+                    d: "Aguda é sempre fatal, crônica nunca causa morte.",
+                    c: "Não há diferença prática entre elas.",
+                    b: "Aguda: uma única exposição em 24 horas com efeitos imediatos. Crônica: exposições repetidas em período prolongado (meses/anos)."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 9,
+                categoria: "Conceitos Básicos",
+                texto: "O que é ENVENAMENTO?",
+                alternativas: {
+                    c: "Exposição acidental a pesticidas agrícolas.",
+                    d: "Uma doença transmissível entre pessoas.",
+                    a: "Qualquer forma de intoxicação por substância química sintética.",
+                    b: "Intoxicação causada por substância química de origem biológica (toxina)."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 10,
+                categoria: "Conceitos Básicos",
+                texto: "Como se define um ANTÍDOTO?",
+                alternativas: {
+                    d: "Um procedimento cirúrgico de emergência.",
+                    c: "Uma droga que causa intoxicação.",
+                    b: "Um agente capaz de antagonizar os efeitos tóxicos de substâncias.",
+                    a: "Uma substância que aumenta os efeitos tóxicos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 11,
+                categoria: "Conceitos Básicos",
+                texto: "O que são XENOBIÓTICOS?",
+                alternativas: {
+                    d: "Vitaminas essenciais para a saúde.",
+                    a: "Substâncias naturais produzidas pelo corpo humano.",
+                    c: "Substâncias químicas estranhas no organismo.",
+                    b: "Compostos que aumentam a energia celular."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 12,
+                categoria: "Conceitos Básicos",
+                texto: "Qual é a dose efetiva (DE50)?",
+                alternativas: {
+                    c: "A dose que causa morte instantânea.",
+                    d: "A quantidade de droga recomendada para tratamento.",
+                    a: "A dose máxima tolerável por uma pessoa.",
+                    b: "Quantidade necessária de uma substância para causar um determinado efeito em 50% dos animais em estudo."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 13,
+                categoria: "Conceitos Básicos",
+                texto: "O que é INTOXICAÇÃO?",
+                alternativas: {
+                    d: "Um sintoma de deficiência nutricional.",
+                    c: "Uma reação alérgica leve.",
+                    a: "Um processo patológico causado por substâncias químicas endógenas ou exógenas, caracterizado por desequilíbrio fisiológico.",
+                    b: "Uma condição de saúde perfeita."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 14,
+                categoria: "Conceitos Básicos",
+                texto: "Quais são as 3 principais unidades temáticas da disciplina de Toxicologia apresentadas?",
+                alternativas: {
+                    d: "Medicamentos, Alimentos e Cosméticos.",
+                    c: "Toxicologia Social, Ocupacional e Ambiental.",
+                    a: "Biologia, Química e Farmacologia.",
+                    b: "Introdução à Toxicologia, Toxicologia Aplicada à Clínica e Toxicologia Analítica."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 15,
+                categoria: "Conceitos Básicos",
+                texto: "Qual das substâncias apresentadas em tabela é classificada como SUPER TÓXICA (< 5 mg/kg)?",
+                alternativas: {
+                    d: "Etanol com DL50 de 8000 mg/kg.",
+                    c: "Aspirina com DL50 de 300 mg/kg.",
+                    a: "Cloreto de sódio com DL50 de 4000 mg/kg.",
+                    b: "Cianeto de potássio com DL50 de 3 mg/kg."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 16,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual é a diferença entre PERIGO e RISCO em toxicologia?",
+                alternativas: {
+                    a: "Perigo e risco são sinônimos.",
+                    b: "Perigo é a capacidade de a substância causar um efeito adverso; Risco é a probabilidade de ocorrência desse perigo sob condições específicas.",
+                    c: "Perigo é uma doença, risco é um sintoma.",
+                    d: "Perigo ocorre apenas com doses altas, risco com doses baixas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 17,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual substância na tabela apresentada é classificada como EXTREMAMENTE TÓXICA?",
+                alternativas: {
+                    a: "Partion com DL50 de 1300 mg/kg.",
+                    b: "Teofilina com DL50 de 50 mg/kg.",
+                    c: "Paracetamol com DL50 de 300 mg/kg.",
+                    d: "Cloreto de sódio com DL50 de 4000 mg/kg."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 18,
+                categoria: "Avaliação de Toxicidade",
+                texto: "O que é NOAEL (No Observable Adverse Effect Level)?",
+                alternativas: {
+                    a: "A dose que causa morte de 50% dos animais.",
+                    b: "A dose em que não são observados efeitos adversos.",
+                    c: "A dose mínima para obter efeito terapêutico.",
+                    d: "A dose que causa efeitos leves."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 19,
+                categoria: "Avaliação de Toxicidade",
+                texto: "O que é LOAEL (Lowest Observed Adverse Effect Level)?",
+                alternativas: {
+                    a: "A dose mais baixa na qual nenhum efeito é observado.",
+                    b: "A dose mais alta que causa morte.",
+                    c: "A dose mais baixa na qual teve um efeito tóxico ou adverso observado.",
+                    d: "A dose considerada segura para humanos."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 20,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Como se calcula o ÍNDICE TERAPÊUTICO?",
+                alternativas: {
+                    a: "Dose terapêutica dividida pela dose tóxica.",
+                    b: "Dose tóxica dividida pela dose terapêutica.",
+                    c: "Dose letal dividida pela dose efetiva.",
+                    d: "Soma da dose terapêutica com a dose letal."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 21,
+                categoria: "Avaliação de Toxicidade",
+                texto: "O que significa um PEQUENO ÍNDICE TERAPÊUTICO?",
+                alternativas: {
+                    a: "Indica maior segurança da substância.",
+                    b: "Indica que a dose tóxica está próxima da dose terapêutica, apresentando maior risco.",
+                    c: "Significa que a substância nunca causa efeitos adversos.",
+                    d: "Indica que o medicamento é muito eficaz."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 22,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Cite um exemplo de fármaco com GRANDE ÍNDICE TERAPÊUTICO mencionado no material:",
+                alternativas: {
+                    a: "Varfarina.",
+                    b: "Penicilina ou Aspirina.",
+                    c: "Digoxina.",
+                    d: "Talidomida."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 23,
+                categoria: "Avaliação de Toxicidade",
+                texto: "O que é MUTAGÊNESE?",
+                alternativas: {
+                    a: "A capacidade de uma substância causar câncer.",
+                    b: "Alteração no material genético (DNA) levando à mutação.",
+                    c: "Uma doença hereditária.",
+                    d: "A morte de células cancerosas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 24,
+                categoria: "Avaliação de Toxicidade",
+                texto: "O que é CARCINOGÊNESE?",
+                alternativas: {
+                    a: "A prevenção do câncer.",
+                    b: "O processo de formação de tumores malignos, geralmente após exposição crônica a um agente carcinogênico.",
+                    c: "A morte natural das células cancerosas.",
+                    d: "Um tipo de doença genética."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 25,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual das substâncias a seguir NÃO é mencionada como agente carcinogênico?",
+                alternativas: {
+                    a: "Tabaco.",
+                    b: "Radiação UV.",
+                    c: "Vitamina C.",
+                    d: "Vírus e bactérias."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 26,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual é o método de descontaminação que envolve uso de carvão?",
+                alternativas: {
+                    a: "Carvão ativado.",
+                    b: "Carvão comum.",
+                    c: "Carvão vegetal de madeira.",
+                    d: "Qualquer tipo de carvão mineral."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 27,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual das seguintes técnicas de descontaminação envolve aumento da excreção urinária?",
+                alternativas: {
+                    a: "Emético.",
+                    b: "Lavagem gástrica.",
+                    c: "Alcalinização da urina com bicarbonato de sódio.",
+                    d: "Carvão ativado."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 28,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual é o antídoto indicado para envenenamento por PARACETAMOL?",
+                alternativas: {
+                    a: "Flumazenil.",
+                    b: "N-acetilcisteína.",
+                    c: "Atropina.",
+                    d: "Azul de metileno."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 29,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual antídoto deve ser usado para envenenamento por BENZODIAZEPÍNICOS?",
+                alternativas: {
+                    a: "N-acetilcisteína.",
+                    b: "Flumazenil.",
+                    c: "Naloxona.",
+                    d: "Cloreto de pralidoxima."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 30,
+                categoria: "Avaliação de Toxicidade",
+                texto: "Qual antídoto é indicado para envenenamento por OPIOIDES?",
+                alternativas: {
+                    a: "Flumazenil.",
+                    b: "Azul de metileno.",
+                    c: "Naloxona.",
+                    d: "N-acetilcisteína."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 31,
+                categoria: "Cosméticos",
+                texto: "Qual é a principal característica que todo produto cosmético deve ter?",
+                alternativas: {
+                    a: "Deve ser caro para garantir qualidade.",
+                    b: "Deve ser seguro sob condições de uso razoavelmente previsíveis.",
+                    c: "Deve conter sempre algum aditivo tóxico para preservação.",
+                    d: "Deve ser testado exclusivamente em animais."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 32,
+                categoria: "Cosméticos",
+                texto: "Quais são as principais vias de exposição às substâncias químicas em cosméticos?",
+                alternativas: {
+                    a: "Apenas via oral.",
+                    b: "Apenas via inalatória.",
+                    c: "Pele, mucosa e anexos.",
+                    d: "Apenas via intravenosa."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 33,
+                categoria: "Cosméticos",
+                texto: "Cite um tipo de reação adversa dos cosméticos mencionado no material:",
+                alternativas: {
+                    a: "Reações alérgicas ou sensibilizantes.",
+                    b: "Aumento de imunidade.",
+                    c: "Melhora da acne.",
+                    d: "Efeito de rejuvenescimento permanente."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 34,
+                categoria: "Cosméticos",
+                texto: "Em qual ano entrou em vigor a Lei 15.316 no estado de São Paulo?",
+                alternativas: {
+                    a: "2010.",
+                    b: "2012.",
+                    c: "2014.",
+                    d: "2016."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 35,
+                categoria: "Cosméticos",
+                texto: "O que proíbe a Lei 15.316 de São Paulo?",
+                alternativas: {
+                    a: "O uso de cosméticos.",
+                    b: "A importação de produtos cosméticos.",
+                    c: "A utilização de animais para testes de cosméticos.",
+                    d: "A venda de produtos de beleza."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 36,
+                categoria: "Cosméticos",
+                texto: "O que é o teste HET-CAM (Membrana corioalantoide)?",
+                alternativas: {
+                    a: "Um teste de absorção intestinal.",
+                    b: "Um teste que avalia irritação ocular usando ovos de galinha fecundados.",
+                    c: "Um teste de toxicidade sistêmica.",
+                    d: "Um método para detectar drogas de abuso."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 37,
+                categoria: "Cosméticos",
+                texto: "Por que o teste HET-CAM é realizado apenas até o 9º dia de incubação?",
+                alternativas: {
+                    a: "Porque o ovo esgota seus nutrientes.",
+                    b: "Porque até então não há formação do SNC e o embrião não sente dor.",
+                    c: "Porque o embrião morre naturalmente nessa data.",
+                    d: "Porque o teste fica muito caro depois dessa data."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 38,
+                categoria: "Cosméticos",
+                texto: "O que significa BCOP na avaliação de toxicologia de cosméticos?",
+                alternativas: {
+                    a: "Teste de opacidade e permeabilidade de córnea bovina.",
+                    b: "Biologia clínica de óleos de plantas.",
+                    c: "Bomba de circulação de produtos orgânicos.",
+                    d: "Base de cosméticos para peles oleosas."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 39,
+                categoria: "Cosméticos",
+                texto: "O teste MTT avalia qual parâmetro?",
+                alternativas: {
+                    a: "Irritação ocular.",
+                    b: "Atividade metabólica mitocondrial e viabilidade celular.",
+                    c: "Toxicidade dermatológica.",
+                    d: "Alergenicidade de cosméticos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 40,
+                categoria: "Cosméticos",
+                texto: "Os modelos de pele humana em 3D para avaliação de cosméticos utilizam qual tipo de célula?",
+                alternativas: {
+                    a: "Células de tumores malignos.",
+                    b: "Células humanas extraídas de amostras de pele de cirurgias plásticas ou postectomia.",
+                    c: "Apenas células de animais.",
+                    d: "Células de bactérias modificadas geneticamente."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 41,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual é a planta originária da cocaína?",
+                alternativas: {
+                    a: "Papaver somniferum.",
+                    b: "Cannabis sativa.",
+                    c: "Erythroxylum coca.",
+                    d: "Claviceps purpurea."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 42,
+                categoria: "Drogas - Cocaína",
+                texto: "Quantas miligramas de cocaína continha a Coca-Cola original até 1903?",
+                alternativas: {
+                    a: "10 mg por 250 mL.",
+                    b: "30 mg por 250 mL.",
+                    c: "60 mg por 250 mL.",
+                    d: "100 mg por 250 mL."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 43,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual é a porcentagem de cocaína presente nas folhas de coca mascadas?",
+                alternativas: {
+                    a: "0,5-1,5%.",
+                    b: "15-75%.",
+                    c: "40-91%.",
+                    d: "50-150 mg."
+                },
+                gabarito: "a"
+            },
+            {
+                numero: 44,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual é a forma de cocaína mais perigosa em termos de rápida absorção?",
+                alternativas: {
+                    a: "Folhas de coca mascadas.",
+                    b: "Cloridrato de cocaína via nasal.",
+                    c: "Crack fumada.",
+                    d: "Pasta de coca."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 45,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual é a quantidade típica de crack contida em um cachimbo rudimentar?",
+                alternativas: {
+                    a: "5-15 mg.",
+                    b: "20-50 mg.",
+                    c: "50-150 mg.",
+                    d: "200-300 mg."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 46,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual classe de aditivos é usada para AUMENTAR O PESO da cocaína?",
+                alternativas: {
+                    a: "Anestésicos locais.",
+                    b: "Açúcares (glicose, lactose, maltose).",
+                    c: "Estimulantes como cafeína.",
+                    d: "Corantes sintéticos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 47,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual das alternativas é um aditivo adulterante que IMITA O EFEITO da cocaína?",
+                alternativas: {
+                    a: "Glicose.",
+                    b: "Lactose.",
+                    c: "Estricnina.",
+                    d: "Bicarbonato de sódio."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 48,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual é um efeito de CURTO PRAZO do uso de cocaína?",
+                alternativas: {
+                    a: "Diminuição da frequência cardíaca.",
+                    b: "Pupilas contraídas.",
+                    c: "Pupilas dilatadas, aumento da temperatura corporal e frequência cardíaca.",
+                    d: "Bradicardia e hipotensão."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 49,
+                categoria: "Drogas - Cocaína",
+                texto: "O teste de Tiocianato de Cobalto Modificado (TCM) é utilizado para:",
+                alternativas: {
+                    a: "Identificar heroína.",
+                    b: "Identificar cocaína base-livre.",
+                    c: "Detectar LSD.",
+                    d: "Confirmar presença de álcool."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 50,
+                categoria: "Drogas - Cocaína",
+                texto: "Qual era o principal uso medicinal da cocaína no período de 1850 a 1910?",
+                alternativas: {
+                    a: "Apenas como anestésico tópico.",
+                    b: "Ingrediente de diversas formulações medicinais, como pó, cigarros e forma injetável.",
+                    c: "Apenas para tratamento de depressão.",
+                    d: "Somente em bebidas alcoólicas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 51,
+                categoria: "Drogas - Anfetaminas",
+                texto: "Qual é a estrutura básica das anfetaminas?",
+                alternativas: {
+                    a: "Benzeno puro.",
+                    b: "β-fenetilamina.",
+                    c: "Ácido salicílico.",
+                    d: "Fenol simples."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 52,
+                categoria: "Drogas - Anfetaminas",
+                texto: "Qual é o mecanismo farmacológico das anfetaminas?",
+                alternativas: {
+                    a: "Deprimem o sistema nervoso central.",
+                    b: "Atuam como aminas simpatomiméticas.",
+                    c: "Inibem a síntese de neurotransmissores.",
+                    d: "Aumentam a produção de melatonina."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 53,
+                categoria: "Drogas - Anfetaminas",
+                texto: "Qual dos seguintes NÃO é um efeito de anfetaminas?",
+                alternativas: {
+                    a: "Pupilas dilatadas.",
+                    b: "Ranger dos dentes.",
+                    c: "Contração pupilar.",
+                    d: "Taquicardia."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 54,
+                categoria: "Drogas - Anfetaminas",
+                texto: "Qual das seguintes é uma consequência grave do uso crônico de anfetaminas?",
+                alternativas: {
+                    a: "Aumento do apetite.",
+                    b: "Colapso circulatório.",
+                    c: "Melhora do sono.",
+                    d: "Aumento da pressão arterial basal."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 55,
+                categoria: "Drogas - Anfetaminas",
+                texto: "Qual via de administração de metanfetamina é mencionada no material?",
+                alternativas: {
+                    a: "Apenas oral.",
+                    b: "Apenas inalatória.",
+                    c: "Oral, intrapulmonar e intravenosa.",
+                    d: "Apenas intramuscular."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 56,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é o mecanismo de ação dos barbitúricos?",
+                alternativas: {
+                    a: "Bloqueiam receptores de dopamina.",
+                    b: "Potencializam a ação do GABA no receptor GABAérgico.",
+                    c: "Aumentam a produção de acetilcolina.",
+                    d: "Inibem a reabsorção de serotonina."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 57,
+                categoria: "Drogas - Depressoras",
+                texto: "Como os barbitúricos exercem seus efeitos sedativos?",
+                alternativas: {
+                    a: "Aumentando a frequência cardíaca.",
+                    b: "Promovendo a abertura do canal de cloreto por maior quantidade de tempo.",
+                    c: "Bloqueando completamente os receptores GABA.",
+                    d: "Aumentando a síntese de adrenalina."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 58,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é um exemplo de barbitúrico de longa ação mencionado no material?",
+                alternativas: {
+                    a: "Tiopental Sódico.",
+                    b: "Pentobarbital.",
+                    c: "Fenobarbital.",
+                    d: "Nenhum desses é de longa ação."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 59,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é a diferença fundamental entre o mecanismo de barbitúricos e benzodiazepínicos?",
+                alternativas: {
+                    a: "Não há diferença.",
+                    b: "Barbitúricos promovem abertura de canais, benzodiazepínicos aumentam a frequência de abertura.",
+                    c: "Benzodiazepínicos têm maior toxicidade.",
+                    d: "Barbitúricos não interagem com GABA."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 60,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é a principal indicação clínica dos benzodiazepínicos?",
+                alternativas: {
+                    a: "Apenas como analgésicos.",
+                    b: "Ansiolíticos, anticonvulsivantes, relaxantes musculares e hipnóticos.",
+                    c: "Apenas como antibióticos.",
+                    d: "Tratamento exclusivo de infecções."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 61,
+                categoria: "Drogas - Depressoras",
+                texto: "Onde estão localizados os receptores benzodiazepínicos no SNC?",
+                alternativas: {
+                    a: "Apenas no cerebelo.",
+                    b: "Apenas na medula espinhal.",
+                    c: "Córtex, cerebelo e estruturas límbicas.",
+                    d: "Apenas no tronco encefálico."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 62,
+                categoria: "Drogas - Depressoras",
+                texto: "O que caracteriza a SÍNDROME DE ABSTINÊNCIA do álcool?",
+                alternativas: {
+                    a: "Melhora do estado geral da pessoa.",
+                    b: "Interrupção abrupta do uso crônico com sintomas de ansiedade, tremor e até delirium tremens.",
+                    c: "Aumento do apetite.",
+                    d: "Melhora da cognição."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 63,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é a duração típica da síndrome de abstinência do álcool?",
+                alternativas: {
+                    a: "1-2 dias.",
+                    b: "5-7 dias.",
+                    c: "2-3 semanas.",
+                    d: "Vários meses."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 64,
+                categoria: "Drogas - Depressoras",
+                texto: "O que é o \"Delirium tremens\"?",
+                alternativas: {
+                    a: "Uma leve ansiedade.",
+                    b: "Confusão, desorientação, delírio e alucinações causados pela abstinência grave do álcool.",
+                    c: "Uma doença do fígado.",
+                    d: "Um tipo de depressão simples."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 65,
+                categoria: "Drogas - Depressoras",
+                texto: "Qual é a ação do álcool no GABA?",
+                alternativas: {
+                    a: "O bloqueia completamente.",
+                    b: "Aumenta a inibição sináptica mediada pelo GABA e pelo fluxo de cloreto.",
+                    c: "Não tem relação com GABA.",
+                    d: "Diminui a ação do GABA."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 66,
+                categoria: "Drogas - Opioides",
+                texto: "Qual é a origem natural dos opioides mencionada no material?",
+                alternativas: {
+                    a: "Síntese completamente química.",
+                    b: "Exsudato da papoula (Papaver somniferum).",
+                    c: "Folhas de coca.",
+                    d: "Fungos encontrados no solo."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 67,
+                categoria: "Drogas - Opioides",
+                texto: "Qual é o componente majoritário do ópio extraído da papoula?",
+                alternativas: {
+                    a: "Codeína.",
+                    b: "Heroína.",
+                    c: "Morfina.",
+                    d: "Fentanil."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 68,
+                categoria: "Drogas - Opioides",
+                texto: "Qual é um efeito de INTOXICAÇÃO AGUDA por opioides?",
+                alternativas: {
+                    a: "Aumento da frequência respiratória.",
+                    b: "Dilatação pupilar.",
+                    c: "Hipotensão, vasodilatação cutânea e depressão respiratória.",
+                    d: "Midríase."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 69,
+                categoria: "Drogas - Opioides",
+                texto: "Qual padrão de uso de opioides é mencionado que NÃO está correto?",
+                alternativas: {
+                    a: "Goma de mascar.",
+                    b: "Soluções.",
+                    c: "Fumado em cachimbos especiais.",
+                    d: "Todas as alternativas anteriores estão corretas."
+                },
+                gabarito: "d"
+            },
+            {
+                numero: 70,
+                categoria: "Drogas - Opioides",
+                texto: "Qual efeito NÃO é mencionado como resultado de intoxicação crônica por opioides?",
+                alternativas: {
+                    a: "Irregularidade do ciclo menstrual.",
+                    b: "Aumento do apetite sexual.",
+                    c: "Frequência respiratória abaixo do normal.",
+                    d: "Decréscimo da fertilidade."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 71,
+                categoria: "Drogas - Cannabis",
+                texto: "Qual é o principal constituinte ativo da Cannabis?",
+                alternativas: {
+                    a: "CBD (Canabidiol).",
+                    b: "CBN (Canabinol).",
+                    c: "A-9-tetrahydrocannabinol (THC).",
+                    d: "Nicotina."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 72,
+                categoria: "Drogas - Cannabis",
+                texto: "Quantas estimativas há de consumidores de cannabis globalmente segundo o material?",
+                alternativas: {
+                    a: "50 milhões.",
+                    b: "100 milhões.",
+                    c: "182 milhões.",
+                    d: "300 milhões."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 73,
+                categoria: "Drogas - Cannabis",
+                texto: "Qual efeito da Cannabis é mencionado como POSITIVO no material?",
+                alternativas: {
+                    a: "Alucinações.",
+                    b: "Agitação.",
+                    c: "Relaxamento e diminuição da ansiedade.",
+                    d: "Síndrome de abstinência."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 74,
+                categoria: "Drogas - Cannabis",
+                texto: "Qual é um efeito cognitivo adverso do uso de cannabis?",
+                alternativas: {
+                    a: "Melhora da memória.",
+                    b: "Prejuízo de memória recente e alterações cognitivas.",
+                    c: "Aumento da concentração.",
+                    d: "Maior clareza mental."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 75,
+                categoria: "Drogas - Cannabis",
+                texto: "Qual é uma via de administração da Cannabis mencionada?",
+                alternativas: {
+                    a: "Apenas via intravenosa.",
+                    b: "Apenas inalação.",
+                    c: "Oral (chá, brownie) e intrapulmonar.",
+                    d: "Apenas sublingual."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 76,
+                categoria: "Drogas - Alucinógenos",
+                texto: "Qual é a origem do LSD segundo o material?",
+                alternativas: {
+                    a: "Síntese completamente artificial de laboratório.",
+                    b: "Fungo Claviceps purpurea.",
+                    c: "Folhas de coca.",
+                    d: "Sementes de abóbora."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 77,
+                categoria: "Drogas - Alucinógenos",
+                texto: "Qual é a dose típica de LSD em \"selos\" ou \"micropontos\"?",
+                alternativas: {
+                    a: "1-5 µg.",
+                    b: "20-50 µg.",
+                    c: "100-200 µg.",
+                    d: "500 µg ou mais."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 78,
+                categoria: "Drogas - Alucinógenos",
+                texto: "O que são \"flashbacks\" no contexto de alucinógenos?",
+                alternativas: {
+                    a: "Memórias positivas do passado.",
+                    b: "Recorrências fragmentárias de efeitos alucinógenos que ocorrem quando o indivíduo fez uso no passado.",
+                    c: "Fotografias antigas.",
+                    d: "Sinais de recuperação completa."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 79,
+                categoria: "Drogas - Alucinógenos",
+                texto: "O que significa \"bad trip\" entre usuários de alucinógenos?",
+                alternativas: {
+                    a: "Uma viagem ruim em avião.",
+                    b: "Efeitos adversos do uso incluindo sentimento de perda de controle, alucinações aterrorizantes e tendência suicida.",
+                    c: "Um dia chuvoso.",
+                    d: "Falta de dinheiro."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 80,
+                categoria: "Drogas - Alucinógenos",
+                texto: "Qual é a origem da psilocibina mencionada?",
+                alternativas: {
+                    a: "Folhas de coca.",
+                    b: "Fungo Claviceps purpurea.",
+                    c: "Cogumelo Psilocybe cubensis.",
+                    d: "Papoula."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 81,
+                categoria: "Drogas - Crimes",
+                texto: "Qual é a definição de drogas facilitadoras de crimes?",
+                alternativas: {
+                    a: "Substâncias que aumentam a produtividade no trabalho.",
+                    b: "Série de substâncias que permitem ato sexual e/ou roubo com pouca ou nenhuma resistência, voluntária ou involuntariamente.",
+                    c: "Drogas usadas exclusivamente para fins médicos.",
+                    d: "Bebidas alcoólicas destiladas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 82,
+                categoria: "Drogas - Crimes",
+                texto: "Em qual ano foi sintetizado o GHB?",
+                alternativas: {
+                    a: "1950.",
+                    b: "1955.",
+                    c: "1961.",
+                    d: "1970."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 83,
+                categoria: "Drogas - Crimes",
+                texto: "Qual foi o objetivo inicial da síntese do GHB?",
+                alternativas: {
+                    a: "Ser um alucinógeno.",
+                    b: "Ser um análogo do GABA que ultrapassasse a BHE para fins anestésicos.",
+                    c: "Ser um estimulante.",
+                    d: "Ser um antibiótico."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 84,
+                categoria: "Drogas - Crimes",
+                texto: "Qual é a principal ação farmacológica do GHB que o torna perigoso?",
+                alternativas: {
+                    a: "Estimulação do SNC.",
+                    b: "Ação ansiolítica e indução de sono.",
+                    c: "Aumento da memória.",
+                    d: "Efeito analgésico apenas."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 85,
+                categoria: "Drogas - Crimes",
+                texto: "Quais são as formas de apresentação da ketamina mencionadas?",
+                alternativas: {
+                    a: "Apenas líquido.",
+                    b: "Apenas pó.",
+                    c: "Injetável, pó e comprimido.",
+                    d: "Apenas em forma de plantas."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 86,
+                categoria: "Medicamentos",
+                texto: "Qual é a dose tóxica de AAS (salicilatos)?",
+                alternativas: {
+                    a: "Acima de 10 mg/kg/dia.",
+                    b: "Acima de 50 mg/kg/dia.",
+                    c: "Acima de 100 mg/kg/dia por mais de dois dias consecutivos.",
+                    d: "Acima de 500 mg/kg/dia."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 87,
+                categoria: "Medicamentos",
+                texto: "Qual é o método de análise laboratorial para AAS mencionado no material?",
+                alternativas: {
+                    a: "Cromatografia em coluna.",
+                    b: "Método de Trinder (colorimétrico).",
+                    c: "Eletroforese.",
+                    d: "Espectrometria de massa."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 88,
+                categoria: "Medicamentos",
+                texto: "Em qual comprimento de onda é quantificado o complexo de AAS no teste de Trinder?",
+                alternativas: {
+                    a: "400 nm.",
+                    b: "540 nm.",
+                    c: "600 nm.",
+                    d: "700 nm."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 89,
+                categoria: "Medicamentos",
+                texto: "Qual é a dose que pode causar hepatotoxicidade por PARACETAMOL?",
+                alternativas: {
+                    a: "1 a 5 gramas.",
+                    b: "5 a 10 gramas.",
+                    c: "10 a 15 gramas em uma dose única.",
+                    d: "Menos de 1 grama."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 90,
+                categoria: "Medicamentos",
+                texto: "Qual é a dose potencialmente fatal de paracetamol?",
+                alternativas: {
+                    a: "10-15 gramas.",
+                    b: "15-20 gramas.",
+                    c: "20-25 gramas ou mais.",
+                    d: "Menos de 10 gramas."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 91,
+                categoria: "Medicamentos",
+                texto: "Qual é o mecanismo de hepatotoxicidade do paracetamol?",
+                alternativas: {
+                    a: "Bloqueio de receptores GABA.",
+                    b: "Acúmulo de metabólito tóxico (NAPQI) que esgota as reservas de glutationa (GSH).",
+                    c: "Inibição de síntese proteica.",
+                    d: "Bloqueio de canais iônicos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 92,
+                categoria: "Medicamentos",
+                texto: "Qual é o antídoto para intoxicação por paracetamol e qual é seu mecanismo?",
+                alternativas: {
+                    a: "Atropina - bloqueia receptores muscarínicos.",
+                    b: "N-acetilcisteína - precursor de GSH que aumenta síntese de glutationa hepática.",
+                    c: "Flumazenil - antagonista de benzodiazepínicos.",
+                    d: "Naloxona - antagonista de opioides."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 93,
+                categoria: "Medicamentos",
+                texto: "Qual é o período de máximo benefício da N-acetilcisteína na intoxicação por paracetamol?",
+                alternativas: {
+                    a: "Primeiras 2-3 horas.",
+                    b: "Entre 8-10 horas.",
+                    c: "Após 24 horas.",
+                    d: "Nunca é eficaz."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 94,
+                categoria: "Medicamentos",
+                texto: "O que é típico da intoxicação por carbamazepina?",
+                alternativas: {
+                    a: "Sempre fatal.",
+                    b: "Geralmente leve ou moderada, raros óbitos, exceto se associada a outros depressores do SNC.",
+                    c: "Causa apenas efeitos gastrointestinais.",
+                    d: "Nenhum efeito clinicamente relevante."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 95,
+                categoria: "Medicamentos",
+                texto: "Qual medicamento citado é um inibidor do metabolismo da carbamazepina?",
+                alternativas: {
+                    a: "Penicilina.",
+                    b: "Fluconazol.",
+                    c: "Paracetamol.",
+                    d: "Ibuprofeno."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 96,
+                categoria: "Ambiental",
+                texto: "Qual é a definição de pesticida segundo a ONU?",
+                alternativas: {
+                    a: "Apenas inseticidas usados contra pragas de jardim.",
+                    b: "Substância ou mistura destinada a prevenir, destruir ou controlar pragas, incluindo vetores de enfermidades.",
+                    c: "Apenas fungicidas para plantas.",
+                    d: "Produtos exclusivamente para uso doméstico."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 97,
+                categoria: "Ambiental",
+                texto: "Qual é o principal efeito tóxico dos ORGANOFOSFORADOS?",
+                alternativas: {
+                    a: "Bloqueio de canais de cálcio.",
+                    b: "Inibição da acetilcolinesterase levando a acúmulo de acetilcolina.",
+                    c: "Destruição de eritrócitos.",
+                    d: "Bloqueio de síntese protéica."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 98,
+                categoria: "Ambiental",
+                texto: "Qual é a principal causa de morte na intoxicação aguda por organofosforados?",
+                alternativas: {
+                    a: "Choque cardiogênico.",
+                    b: "Hemorragia intracraniana.",
+                    c: "Insuficiência respiratória aguda.",
+                    d: "Falência hepática."
+                },
+                gabarito: "c"
+            },
+            {
+                numero: 99,
+                categoria: "Ambiental",
+                texto: "Qual é a principal característica das AFLATOXINAS?",
+                alternativas: {
+                    a: "São moléculas estimuladoras do SNC.",
+                    b: "São principalmente hepatotóxicas.",
+                    c: "São benéficas à saúde.",
+                    d: "São usadas como medicamentos."
+                },
+                gabarito: "b"
+            },
+            {
+                numero: 100,
+                categoria: "Ambiental",
+                texto: "Qual gás tóxico tem como mecanismo a ligação com hemoglobina com afinidade 300 vezes superior ao oxigênio?",
+                alternativas: {
+                    a: "Oxigênio.",
+                    b: "Dióxido de carbono.",
+                    c: "Monóxido de carbono.",
+                    d: "Dióxido de nitrogênio."
+                },
+                gabarito: "c"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let startTime = Date.now();
+        let allCategories = [];
+
+        // Extrair categorias únicas
+        function initializeCategories() {
+            const categories = new Set();
+            questoes.forEach(q => categories.add(q.categoria));
+            allCategories = Array.from(categories).sort();
+            
+            const select = document.getElementById('jumpCategory');
+            allCategories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        }
+
+        function jumpToQuestion() {
+            const selectedQuestion = parseInt(document.getElementById('jumpQuestion').value);
+            const selectedCategory = document.getElementById('jumpCategory').value;
+            
+            if (selectedCategory) {
+                // Pular para primeira questão da categoria selecionada
+                const firstInCategory = questoes.findIndex(q => q.categoria === selectedCategory);
+                if (firstInCategory !== -1) {
+                    currentQuestion = firstInCategory;
+                    document.getElementById('jumpQuestion').value = currentQuestion + 1;
+                }
+            } else if (selectedQuestion >= 1 && selectedQuestion <= questoes.length) {
+                currentQuestion = selectedQuestion - 1;
+            } else {
+                alert('Digite um número válido entre 1 e 100');
+                return;
+            }
+            
+            displayQuestion();
+            document.getElementById('jumpCategory').value = '';
+        }
+
+        function displayQuestion() {
+            const q = questoes[currentQuestion];
+            const progress = ((currentQuestion + 1) / questoes.length) * 100;
+            
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Questão ${currentQuestion + 1} de ${questoes.length}`;
+            document.getElementById('questionNum').textContent = q.numero;
+            document.getElementById('category').textContent = q.categoria;
+            document.getElementById('questionText').textContent = q.texto;
+            
+            let alternativesHTML = '';
+            for (let key of Object.keys(q.alternativas)) {
+                const checked = answers[currentQuestion] === key ? 'checked' : '';
+                alternativesHTML += `
+                    <div class="alternative">
+                        <input type="radio" id="alt_${key}" name="answer" value="${key}" ${checked}>
+                        <label for="alt_${key}"><strong>${key.toUpperCase()}) </strong> ${q.alternativas[key]}</label>
+                    </div>
+                `;
+            }
+            document.getElementById('alternativesContainer').innerHTML = alternativesHTML;
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            
+            document.getElementById('btnNext').disabled = true;
+            document.getElementById('btnFinish').classList.add('hidden');
+            
+            document.querySelectorAll('input[name="answer"]').forEach(radio => {
+                radio.addEventListener('change', selectAnswer);
+            });
+            
+            if (currentQuestion === questoes.length - 1) {
+                document.getElementById('btnNext').textContent = 'Ver Resultado';
+            } else {
+                document.getElementById('btnNext').textContent = 'Próxima Questão';
+            }
+        }
+
+        function selectAnswer() {
+            const selected = document.querySelector('input[name="answer"]:checked').value;
+            const q = questoes[currentQuestion];
+            const isCorrect = selected === q.gabarito;
+            
+            answers[currentQuestion] = selected;
+            
+            const feedback = document.getElementById('feedback');
+            feedback.classList.add('show');
+            
+            if (isCorrect) {
+                feedback.classList.add('correct');
+                feedback.innerHTML = '✓ Resposta correta!';
+            } else {
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `✗ Resposta incorreta! A resposta correta é <strong>${q.gabarito.toUpperCase()})</strong>`;
+            }
+            
+            document.getElementById('btnNext').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questoes.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('resultsSection').classList.add('show');
+            
+            let correct = 0;
+            const categoryScores = {};
+            
+            questoes.forEach((q, index) => {
+                if (!categoryScores[q.categoria]) {
+                    categoryScores[q.categoria] = { correct: 0, total: 0 };
+                }
+                categoryScores[q.categoria].total++;
+                
+                if (answers[index] === q.gabarito) {
+                    correct++;
+                    categoryScores[q.categoria].correct++;
+                }
+            });
+            
+            const percentage = Math.round((correct / questoes.length) * 100);
+            const endTime = Date.now();
+            const timeSpent = Math.floor((endTime - startTime) / 1000);
+            
+            document.getElementById('acertos').textContent = correct;
+            document.getElementById('total').textContent = questoes.length;
+            document.getElementById('statCorrect').textContent = correct;
+            document.getElementById('statIncorrect').textContent = questoes.length - correct;
+            document.getElementById('statPercentage').textContent = percentage + '%';
+            
+            const scoreCircle = document.getElementById('scoreCircle');
+            scoreCircle.textContent = percentage + '%';
+            
+            if (percentage >= 70) {
+                scoreCircle.classList.remove('low', 'medium');
+            } else if (percentage >= 50) {
+                scoreCircle.classList.add('medium');
+                scoreCircle.classList.remove('low');
+            } else {
+                scoreCircle.classList.add('low');
+            }
+            
+            let resultMessage = '';
+            if (percentage >= 90) {
+                resultMessage = '🎉 Excelente! Você domina o conteúdo de Toxicologia!';
+            } else if (percentage >= 70) {
+                resultMessage = '👍 Muito bom! Seu conhecimento em Toxicologia é sólido!';
+            } else if (percentage >= 50) {
+                resultMessage = '📚 Bom começo! Continue estudando para melhorar!';
+            } else {
+                resultMessage = '💪 Continue estudando! Você consegue melhorar seus conhecimentos!';
+            }
+            document.getElementById('resultMessage').textContent = resultMessage;
+            
+            let categoryHTML = '<h3>Desempenho por Categoria</h3>';
+            for (let category in categoryScores) {
+                const score = categoryScores[category];
+                const categoryPercentage = Math.round((score.correct / score.total) * 100);
+                categoryHTML += `
+                    <div class="category-item">
+                        <span class="category-name">${category}</span>
+                        <span class="category-score">${score.correct}/${score.total} (${categoryPercentage}%)</span>
+                    </div>
+                `;
+            }
+            document.getElementById('categoryResults').innerHTML = categoryHTML;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            startTime = Date.now();
+            document.getElementById('quiz-section').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('show');
+            displayQuestion();
+        }
+
+        // Inicializar
+        initializeCategories();
+        displayQuestion();
+    </script>
+</body>
+</html>
